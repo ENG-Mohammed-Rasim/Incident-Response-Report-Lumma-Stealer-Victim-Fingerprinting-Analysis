@@ -68,7 +68,7 @@ Starting at **23:05:38 UTC**, the compromised host communicated with `whitepeppe
 
 Applying the triage display filter `(http.request or tls.handshake.type == 1) and !(ssdp)` isolated anomalous outbound web traffic from `10.1.21.58` to the alert IP **`153[.]92[.]1[.]49`** resolving to **`whitepepper[.]su`**—standing out sharply against legitimate Google and Microsoft background traffic.
 
-![Wireshark Triage Overview of Lumma Stealer Traffic](screenshots/01-lumma-overview.jpg)
+![Wireshark Triage Overview of Lumma Stealer Traffic](screenshots/01-lumma-overview.png)
 
 ---
 
@@ -84,7 +84,7 @@ User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 
 The server (`nginx/1.29.1`) replied with an HTML document (`<title>test</title>`) embedding an asynchronous JavaScript profiling routine that harvests environment attributes via `navigator` (`platform`, `userAgent`, `language`, `languages`, `cookieEnabled`, `doNotTrack`, `hardwareConcurrency`, `deviceMemory`, and `maxTouchPoints`), alongside installed system fonts (`Georgia`, `Impact`, `Lucida`, `Verdana`) and WebRTC properties. The collected fingerprint was immediately transmitted back via HTTP **`POST`** (Frame `24601`). Threat actors use this profiling to filter out automated sandboxes and uniquely track compromised endpoints prior to payload staging or data exfiltration.
 
-![HTTP Stream 99 Showing Fingerprinting Script and Parameters](screenshots/02-http-stream-99.jpg)
+![HTTP Stream 99 Showing Fingerprinting Script and Parameters](screenshots/02-http-stream-99.png)
 
 ---
 
@@ -95,7 +95,7 @@ To ensure reliable attribution for incident response containment, all host and i
 1. **Hostname & MAC Attribution (`(dhcp or nbns) and ip.addr == 10.1.21.58`):**
    Frame `42` (`NBNS Registration`) confirmed that IP `10.1.21.58` belongs to hostname **`DESKTOP-ES9F3ML`** (stripping the NetBIOS `<20>` Server Service suffix) and matches Ethernet II source MAC **`00:21:5d:c8:0e:f2`** (`Intel_c8:0e:f2`).
 
-   ![NBNS Registration Confirming Hostname and MAC Address](screenshots/03-nbns-hostname.jpg)
+   ![NBNS Registration Confirming Hostname and MAC Address](screenshots/03-nbns-hostname.png)
 
 2. **User Account & Domain Attribution (`kerberos.CNameString and ip.addr == 10.1.21.58`):**
    Frame `214` (`KRB5 AS-REQ`) confirmed active authentication for account **`gwyatt`** within Active Directory realm **`WIN11OFFICE`** against Domain Controller `10.1.21.2` (`14:b3:1f:2d:ce:69`), corroborating the exact same client IP and MAC pairing.
@@ -105,7 +105,7 @@ To ensure reliable attribution for incident response containment, all host and i
 3. **Full Name Extraction (`SAMR` & UTF-16 Wide String Search):**
    Standard ASCII frame searches (`frame matches "(?i)wyatt"`) returned only Kerberos packets because Windows directory responses transmit user attributes in **UTF-16LE (Wide)** encoding. Clearing the display filter and searching `Packet bytes` with **`Narrow & Wide`** string matching for `wyatt` located **Frame `39766`** (`SAMR QueryUserInfo response`), revealing `Account Name: gwyatt` and `Full Name: Gabriel Wyatt`.
 
-   ![SAMR QueryUserInfo Response Revealing Full Name Gabriel Wyatt](screenshots/05-samr-fullname.jpg)
+   ![SAMR QueryUserInfo Response Revealing Full Name Gabriel Wyatt](screenshots/05-samr-fullname.png)
 
 ---
 
